@@ -10,8 +10,7 @@ from openai_client import OpenAIProvider
 from anthropic_client import AnthropicProvider
 from router import LLMRouter, LLMClient, ChatCompletions
 
-__version__ = "1.0.0"
-__author__ = "LLM Router Team"
+__version__ = "1.1.0"
 
 __all__ = [
     "BaseProvider",

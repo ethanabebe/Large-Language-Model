@@ -4,7 +4,9 @@ from base import BaseProvider
 
 
 class OpenAIProvider(BaseProvider):
-    """OpenAI provider implementation."""
+    """OpenAI provider implementation for LLM routing."""
+    
+    provider_name = "openai"
     
     def __init__(self, api_key: str):
         """
@@ -14,10 +16,7 @@ class OpenAIProvider(BaseProvider):
             api_key: OpenAI API key
         """
         super().__init__(api_key)
-        # Initialize the OpenAI client
         self.client = OpenAI(api_key=api_key)
-    
-    provider_name = "openai"
 
     def chat(self, model: str, messages: List[Dict[str, str]], **kwargs) -> Dict[str, Any]:
         """
@@ -43,15 +42,24 @@ class OpenAIProvider(BaseProvider):
                 messages=messages,
                 **kwargs
             )
-            return {
-                'provider': self.provider_name,
-                'model': model,
-                'content': response.choices[0].message.content if response.choices else "",
-                'usage': {
+            
+            content = ""
+            if response.choices and len(response.choices) > 0:
+                content = response.choices[0].message.content or ""
+            
+            usage_info = {}
+            if hasattr(response, 'usage') and response.usage:
+                usage_info = {
                     'prompt_tokens': getattr(response.usage, 'prompt_tokens', None),
                     'completion_tokens': getattr(response.usage, 'completion_tokens', None),
                     'total_tokens': getattr(response.usage, 'total_tokens', None)
-                },
+                }
+            
+            return {
+                'provider': self.provider_name,
+                'model': model,
+                'content': content,
+                'usage': usage_info,
                 'raw_response': response
             }
         except Exception as e:

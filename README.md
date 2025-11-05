@@ -3,8 +3,6 @@
 
 A minimal Python package that provides a unified interface to multiple LLM providers, starting with OpenAI and Anthropic.
 
-Please contribute and let me know of any suggestions!
-
 ## Features
 
 - **Modular Design**: Easy to extend with new providers
@@ -202,13 +200,7 @@ The package includes comprehensive error handling:
 
 ## Contributing
 
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add tests if applicable
-5. Submit a pull request
-
-Thank you and have fun with the AI!
+Contributions are welcome! Feel free to submit issues or pull requests.
 
 ## Changelog / Improvements
 
@@ -229,7 +221,7 @@ Thank you and have fun with the AI!
 
 ## Why This Design?
 
-This design was chosen to maximize extensibility, maintainability, and ease of use for both end users and future contributors:
+This design was chosen to maximize extensibility, maintainability, and ease of use:
 
 - **Abstraction & Modularity:** By defining a strict `BaseProvider` interface, all providers must follow the same contract, making it easy to add new LLM providers with minimal risk of breaking the system.
 - **Unified API:** The OpenAI-style interface (`LLMClient`) ensures that users can switch between providers with zero code changes, lowering the barrier to experimentation and adoption.

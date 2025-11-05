@@ -4,7 +4,9 @@ from base import BaseProvider
 
 
 class AnthropicProvider(BaseProvider):
-    """Anthropic provider implementation."""
+    """Anthropic provider implementation for LLM routing."""
+    
+    provider_name = "anthropic"
     
     def __init__(self, api_key: str):
         """
@@ -14,11 +16,7 @@ class AnthropicProvider(BaseProvider):
             api_key: Anthropic API key
         """
         super().__init__(api_key)
-        # Initialize the Anthropic client
-        # You'll need to add your Anthropic API key here
         self.client = anthropic.Anthropic(api_key=api_key)
-    
-    provider_name = "anthropic"
 
     def chat(self, model: str, messages: List[Dict[str, str]], **kwargs) -> Dict[str, Any]:
         """
@@ -42,14 +40,23 @@ class AnthropicProvider(BaseProvider):
                 messages=anthropic_messages,
                 **kwargs
             )
+            
+            content = ""
+            if response.content and len(response.content) > 0:
+                content = response.content[0].text or ""
+            
+            usage_info = {}
+            if hasattr(response, 'usage') and response.usage:
+                usage_info = {
+                    'input_tokens': getattr(response.usage, 'input_tokens', None),
+                    'output_tokens': getattr(response.usage, 'output_tokens', None)
+                }
+            
             return {
                 'provider': self.provider_name,
                 'model': model,
-                'content': response.content[0].text if response.content else "",
-                'usage': {
-                    'input_tokens': getattr(response.usage, 'input_tokens', None),
-                    'output_tokens': getattr(response.usage, 'output_tokens', None)
-                },
+                'content': content,
+                'usage': usage_info,
                 'raw_response': response
             }
         except Exception as e:
@@ -58,9 +65,11 @@ class AnthropicProvider(BaseProvider):
     def _convert_messages(self, messages: List[Dict[str, str]]) -> List[Dict[str, str]]:
         """
         Convert OpenAI-style messages to Anthropic format.
-        - System messages are prepended to the first user message, or become a user message if none exists.
+        System messages are prepended to the first user message, or become a user message if none exists.
+        
         Args:
             messages: List of OpenAI-style message dictionaries
+            
         Returns:
             List of Anthropic-style message dictionaries
         """
